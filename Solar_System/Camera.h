@@ -87,6 +87,7 @@ public:
     // current frame.                                                  |
     //-----------------------------------------------------------------+    
     void processMouseScroll(GLfloat yoffset);
+    void lookAt(glm::vec3 target);
 
     // Getters
     GLfloat getZoom() const { return Zoom; }

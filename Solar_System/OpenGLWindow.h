@@ -1,97 +1,86 @@
-#ifndef GLFW_Window_H
-#define GLFW_Window_H
+﻿#ifndef OPENGLWINDOW_H
+#define OPENGLWINDOW_H
 
 // GL Includes
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
+#include "GL/glew.h"
+#include "GLFW/glfw3.h"
 
 // GLM Mathematics
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include "Ring.h"   // <-- SUDAH ADA, BAGUS
 
-
+// ImGui
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
+#include "PlanetInfo.h"
 
 // Std. Includes
 #include <string>
+#include <map>
+
+// Tambah ShaderProgram karena ring butuh shader  <<< RING
+#include "ShaderProgram.h"
+// Tambah loader texture (kalau kamu pakai)  <<< RING
+#include "Texture.h"
 
 class OpenGLWindow
 {
-	GLFWwindow* window = nullptr;
+private:
+	GLFWwindow* window;
+	int width;
+	int height;
 	std::string windowTitle;
+	bool fullScreen;
+	glm::mat4 projectionMatrix;
+	bool showPlanetInfo;
+	int selectedPlanet;
+	std::map<int, PlanetData> planetDB;
+	bool isPaused;
+	float cameraAngle;
+	float cameraElevation;
+	bool showWelcomeScreen;
+	float welcomeAlpha;
 
-	// Window params
-	int width = 800, height = 600;
-	bool fullScreen = true;
+	// ================================
+	// 🔵 ADD BAGIAN RING DI SINI
+	// ================================
+	ShaderProgram ringShader;   // <<< RING
+	Ring* ring = nullptr;       // <<< RING
+	GLuint ringTexture = 0;     // <<< RING
+	// ================================
 
-	// Projection Matrix, when size changes, it's recalculated.
-	glm::mat4 projectionMatrix = glm::perspective(glm::radians(45.0f), float(width) / float(height), 0.5f, 1000.0f);
 public:
+	OpenGLWindow() : window(nullptr), width(800), height(600),
+		windowTitle("OpenGL Window"), fullScreen(false),
+		showPlanetInfo(false), selectedPlanet(-1),
+		isPaused(false), cameraAngle(0.0f), cameraElevation(30.0f),
+		showWelcomeScreen(true), welcomeAlpha(0.0f),
+		ring(nullptr), ringTexture(0) // <<< RING (optional)
+	{
+	}
 	~OpenGLWindow();
 
-	//----------------------------------------------------------------+
-	// Initialize GLFW and OpenGL and create window.             	  |
-	// param width - Set window windth								  |
-	// param height - Set indow height								  |
-	// param windowTitle - Set window title							  |
-	//----------------------------------------------------------------+
-	bool createWindow(int width, int height, std::string windowTitle, bool showfullScreen);
-
-	//----------------------------------------------------------------+
-	// Runs the whole application.                              	  |
-	//----------------------------------------------------------------+
+	// Window management
+	bool createWindow(int width, int height, std::string windowTitle, bool showfullScreen = false);
 	void runApp();
-
-
-	// Getters
-	GLFWwindow* getWindow()         const { return window; };
-	glm::mat4 getProjectionMatrix() const { return projectionMatrix; };
-
-	// Setters
-	void setProjectionMatrix(glm::mat4 proj) { projectionMatrix = proj; };
-
-private:
-
-	//----------------------------------------------------------------+
-	// Initializes OpenGL Scene.                                	  |
-	//----------------------------------------------------------------+
+	void renderScene();
 	void initializeScene();
 
-	//----------------------------------------------------------------+
-	// Camera movements.                          					  |
-	//----------------------------------------------------------------+
+	// Utility functions	
+	void showFPS();
+	void onWindowSizeChanged();
 	void doMovement();
 
-	//----------------------------------------------------------------+
-	// Performs rendering of OpenGL Scene. (This function have		  |
-	// to be in Game loop)						                	  |
-	//----------------------------------------------------------------+
+	// Getters
+	GLFWwindow* getWindow() const { return window; }
+	glm::mat4 getProjectionMatrix() const { return projectionMatrix; }
 
-	void renderScene();
-
-	//----------------------------------------------------------------+
-	// Prints FPS and Frame time in window title					  |
-	//----------------------------------------------------------------+
-	void showFPS();
-
-	//----------------------------------------------------------------+
-	// Is called whenever a key is pressed/released via GLFW		  |
-	//----------------------------------------------------------------+
+	// Callbacks
 	static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mode);
-
-	//----------------------------------------------------------------+
-	// Is called whenever a mouse key is pressed/released via GLFW	  |
-	//----------------------------------------------------------------+
 	static void mouse_callback(GLFWwindow* window, double xpos, double ypos);
-
-	//----------------------------------------------------------------+
-	// Is called whenever a mouse wheel is scrolled via GLFW	      |
-	//----------------------------------------------------------------+
 	static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-
-	//----------------------------------------------------------------+
-	// Is called whenever  the size of the window changes			  |
-	//----------------------------------------------------------------+
-	void onWindowSizeChanged();
 };
 
-#endif // !GLFW_Window_H
+#endif // OPENGLWINDOW_H

@@ -95,3 +95,16 @@ void Camera::updateCameraVectors()
     this->Up = glm::normalize(glm::cross(this->Right, this->Front));
 }
 
+void Camera::lookAt(glm::vec3 target)
+{
+    // Calculate direction from camera to target
+    glm::vec3 direction = glm::normalize(target - this->Position);
+
+    // Update Front vector
+    this->Front = direction;
+
+    // Recalculate Right and Up vectors
+    this->Right = glm::normalize(glm::cross(this->Front, this->WorldUp));
+    this->Up = glm::normalize(glm::cross(this->Right, this->Front));
+}
+

@@ -1,5 +1,5 @@
 // SOIL
-#include "soil.h"
+#include <SOIL/SOIL.h>
 
 // Other includes
 #include "Texture.h"
